@@ -1,6 +1,7 @@
 /* global Sentry */
 
 import { createBrowserHistory } from "history";
+import { useEffect } from "react";
 import { render } from "react-dom";
 import { Router } from "react-router-dom";
 import { LEAVE_BLOCKER_KEY, leaveBlockerCallback } from "../components/LeaveBlocker/LeaveBlocker";
@@ -25,6 +26,7 @@ import { ff } from "@humansignal/core";
 import "@humansignal/ui/src/tailwind.css";
 import "./App.prefix.css";
 import { AuthProvider } from "@humansignal/core/providers/AuthProvider";
+import { initChineseRuntimeTranslation } from "../utils/cn-runtime-translation";
 
 const baseURL = new URL(APP_SETTINGS.hostname || location.origin);
 export const UNBLOCK_HISTORY_MESSAGE = "UNBLOCK_HISTORY";
@@ -57,6 +59,10 @@ window.LSH = browserHistory;
 initSentry(browserHistory);
 
 const App = ({ content }) => {
+  useEffect(() => {
+    initChineseRuntimeTranslation();
+  }, []);
+
   return (
     <ErrorBoundary>
       <Router history={browserHistory}>
