@@ -2,6 +2,7 @@ services:
   nginx:
     build: .
     image: heartexlabs/label-studio:latest
+    container_name: label-studio-nginx
     restart: unless-stopped
     ports:
       - "8080:8085"
@@ -20,6 +21,8 @@ services:
     volumes:
       - ./mydata:/label-studio/data:rw
       - ./deploy/nginx/certs:/certs:ro
+      - /etc/localtime:/etc/localtime:ro
+      - /etc/timezone:/etc/timezone:ro
     #   Optional: Override nginx default conf
     #      - ./deploy/my.conf:/etc/nginx/nginx.conf
     command: nginx
@@ -29,6 +32,7 @@ services:
     tty: true
     build: .
     image: heartexlabs/label-studio:latest
+    container_name: label-studio-app
     restart: unless-stopped
     expose:
       - "8000"
@@ -46,10 +50,13 @@ services:
     #      - LOG_LEVEL=DEBUG
     volumes:
       - ./mydata:/label-studio/data:rw
+      - /etc/localtime:/etc/localtime:ro
+      - /etc/timezone:/etc/timezone:ro
     command: label-studio-uwsgi
 
   db:
-    image: pgautoupgrade/pgautoupgrade:17-alpine
+    image: postgres:16.4
+    container_name: label-studio-db
     hostname: db
     restart: unless-stopped
     # Optional: Enable TLS on PostgreSQL
@@ -59,9 +66,13 @@ services:
     #      -c ssl=on
     #      -c ssl_cert_file=/var/lib/postgresql/certs/server.crt
     #      -c ssl_key_file=/var/lib/postgresql/certs/server.key
+    ports:
+      - "5433:5432"
     environment:
       - POSTGRES_HOST_AUTH_METHOD=trust
       - POSTGRES_USER=postgres
     volumes:
       - ${POSTGRES_DATA_DIR:-./postgres-data}:/var/lib/postgresql/data
       - ./deploy/pgsql/certs:/var/lib/postgresql/certs:ro
+      - /etc/localtime:/etc/localtime:ro
+      - /etc/timezone:/etc/timezone:ro
